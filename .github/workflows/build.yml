@@ -18,18 +18,18 @@ jobs:
           java-version: '21'
           distribution: 'temurin'
 
-      - name: Fix Gradle 9 and install NDK
+      - name: Install NDK
         run: |
-          sed -i 's/gradle-9\.[0-9.]*-bin\.zip/gradle-8.11.1-bin.zip/g' gradle/wrapper/gradle-wrapper.properties
-          sed -i 's/gradle-9\.[0-9.]*-all\.zip/gradle-8.11.1-all.zip/g' gradle/wrapper/gradle-wrapper.properties
           yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses || true
           $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "ndk;26.3.11579264" "cmake;3.22.1"
 
-      - name: Generate keystore and keys
+      - name: Generate keystore and fix Gradle properties
         run: |
           rm -f TMessagesProj/config/release.keystore
           mkdir -p TMessagesProj/config
           keytool -genkey -v -keystore TMessagesProj/config/release.keystore -alias alias_name -keyalg RSA -keysize 2048 -validity 10000 -storepass password -keypass password -dname "CN=DaroGram, OU=Dev, O=DaroGram, L=City, S=State, C=US"
+          echo "" >> gradle.properties
+          echo "android.defaults.buildfeatures.buildconfig=true" >> gradle.properties
           echo "RELEASE_KEY_PASSWORD=password" >> gradle.properties
           echo "RELEASE_KEY_ALIAS=alias_name" >> gradle.properties
           echo "RELEASE_STORE_PASSWORD=password" >> gradle.properties
