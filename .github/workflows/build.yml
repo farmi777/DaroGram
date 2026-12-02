@@ -23,13 +23,13 @@ jobs:
           yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses || true
           $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "ndk;26.3.11579264" "cmake;3.22.1"
 
-      - name: Generate keystore and fix Gradle properties
+      - name: Fix Gradle and generate keys
         run: |
+          sed -i '/buildfeatures\.buildconfig/d' gradle.properties
           rm -f TMessagesProj/config/release.keystore
           mkdir -p TMessagesProj/config
           keytool -genkey -v -keystore TMessagesProj/config/release.keystore -alias alias_name -keyalg RSA -keysize 2048 -validity 10000 -storepass password -keypass password -dname "CN=DaroGram, OU=Dev, O=DaroGram, L=City, S=State, C=US"
           echo "" >> gradle.properties
-          echo "android.defaults.buildfeatures.buildconfig=true" >> gradle.properties
           echo "RELEASE_KEY_PASSWORD=password" >> gradle.properties
           echo "RELEASE_KEY_ALIAS=alias_name" >> gradle.properties
           echo "RELEASE_STORE_PASSWORD=password" >> gradle.properties
