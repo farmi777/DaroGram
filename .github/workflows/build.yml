@@ -36,10 +36,13 @@ jobs:
           echo "APP_ID=2040" >> local.properties
           echo "APP_HASH=b18441a1ff607e10a989891a5462e627" >> local.properties
 
-      - name: Build DaroGram APK
+      - name: Fast Java Check (3 mins)
         run: |
           chmod +x gradlew
-          ./gradlew assembleAfatDebug
+          ./gradlew compileAfatDebugJavaWithJavac
+
+      - name: Build DaroGram APK
+        run: ./gradlew assembleAfatDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
