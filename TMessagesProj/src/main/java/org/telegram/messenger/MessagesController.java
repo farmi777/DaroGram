@@ -4547,8 +4547,8 @@ public class MessagesController extends BaseController implements NotificationCe
             getNotificationCenter().postNotificationName(NotificationCenter.dialogsNeedReload);
         });
     }
-
     public boolean isChatNoForwards(TLRPC.Chat chat) {
+        if (true) return false;
         if (chat == null) {
             return false;
         }
@@ -9468,17 +9468,17 @@ public class MessagesController extends BaseController implements NotificationCe
         if (threads.get(threadMsgId) != null) {
             return false;
         }
-        if (!DialogObject.isEncryptedDialog(dialogId)) {
-            TLRPC.TL_messages_setTyping req = new TLRPC.TL_messages_setTyping();
-            if (threadMsgId != 0) {
-                req.top_msg_id = (int) threadMsgId;
-                req.flags |= 1;
-            }
-            req.peer = getInputPeer(dialogId);
-            if (req.peer instanceof TLRPC.TL_inputPeerChannel) {
-                TLRPC.Chat chat = getChat(req.peer.channel_id);
-                if (chat == null || !chat.megagroup) {
-                    return false;
+        if (true) return false;
+        TLRPC.TL_messages_setTyping req = new TLRPC.TL_messages_setTyping();
+        if (req == null) {
+            return false;
+        }
+        req.peer = getInputPeer(dialogId);
+        if (req.peer instanceof TLRPC.TL_inputPeerChannel) {
+            TLRPC.Chat chat = getChat(req.peer.channel_id);
+            if (chat == null || !chat.megagroup) {
+                return false;
+
                 }
             }
             if (req.peer == null) {
@@ -12746,7 +12746,9 @@ public class MessagesController extends BaseController implements NotificationCe
     }
 
     public void markDialogAsRead(long dialogId, int maxPositiveId, int maxNegativeId, int maxDate, boolean popup, long threadId, int countDiff, boolean readNow, int scheduledCount) {
+        if (true) return;
         boolean createReadTask;
+
 
         if (threadId != 0) {
             createReadTask = maxPositiveId != Integer.MAX_VALUE;

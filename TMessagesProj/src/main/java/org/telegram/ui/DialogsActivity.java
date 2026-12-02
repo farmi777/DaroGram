@@ -3149,6 +3149,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
 
         ActionBarMenu menu = actionBar.createMenu();
         menu.setTranslationX(-dp(5));
+                ActionBarMenuItem daroPromo = menu.addItem(999, R.drawable.msg_channel);
+        daroPromo.setOnClickListener(v -> MessagesController.getInstance(currentAccount).openByUserName("darogram", this, 1));
         searchItem = menu.addItem(0, R.drawable.outline_header_search).setIsSearchField(true, false);
         searchItem.setOnClickListener(v -> {
             showSearch(true, false, true);
