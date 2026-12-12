@@ -1,51 +1,53 @@
 name: Build DaroGram APK
 
 on:
+  push:
+    branches:
+      - master
   workflow_dispatch:
 
 jobs:
   build:
+    name: Build APK
     runs-on: ubuntu-latest
+
     steps:
-      - name: Checkout code
+      - name: Checkout repository
         uses: actions/checkout@v4
         with:
           submodules: recursive
+          fetch-depth: 1
 
-      - name: Set up JDK 21
+      - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
-          java-version: '21'
           distribution: 'temurin'
+          java-version: '17'
 
-      - name: Install NDK
-        run: |
-          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses || true
-          $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "ndk;26.3.11579264" "cmake;3.22.1"
+      - name: Setup Gradle & Cache
+        uses: gradle/actions/setup-gradle@v4
 
-      - name: Fix Gradle and generate keys
-        run: |
-          sed -i '/buildfeatures\.buildconfig/d' gradle.properties
-          rm -f TMessagesProj/config/release.keystore
-          mkdir -p TMessagesProj/config
-          keytool -genkey -v -keystore TMessagesProj/config/release.keystore -alias alias_name -keyalg RSA -keysize 2048 -validity 10000 -storepass password -keypass password -dname "CN=DaroGram, OU=Dev, O=DaroGram, L=City, S=State, C=US"
-          echo "" >> gradle.properties
-          echo "RELEASE_KEY_PASSWORD=password" >> gradle.properties
-          echo "RELEASE_KEY_ALIAS=alias_name" >> gradle.properties
-          echo "RELEASE_STORE_PASSWORD=password" >> gradle.properties
-          echo "APP_ID=2040" >> local.properties
-          echo "APP_HASH=b18441a1ff607e10a989891a5462e627" >> local.properties
+      - name: Cache Native C++ (CMake / NDK)
+        uses: actions/cache@v4
+        with:
+          path: |
+            TMessagesProj/.cxx
+            TMessagesProj/build/intermediates/cxx
+          key: ${{ runner.os }}-cxx-${{ hashFiles('TMessagesProj/jni/**') }}
+          restore-keys: |
+            ${{ runner.os }}-cxx-
 
-      - name: Fast Java Check (3 mins)
-        run: |
-          chmod +x gradlew
-          ./gradlew compileAfatDebugJavaWithJavac
+      - name: Grant execute permission for gradlew
+        run: chmod +x ./gradlew
 
-      - name: Build DaroGram APK
-        run: ./gradlew assembleAfatDebug
+      - name: Build APK
+        env:
+          GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx4g -XX:+HeapDumpOnOutOfMemoryError"
+        run: ./gradlew assembleAfatDebug --no-daemon --stacktrace
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: DaroGram-APK
-          path: TMessagesProj/build/outputs/apk/afat/debug/*.apk
+          path: TMessagesProj/build/outputs/apk/**/*.apk
+          if-no-files-found: error
